@@ -3,6 +3,38 @@
 
 import { PALETTE, WORLD_WIDTH, WORLD_HEIGHT, FIRE_LIGHT_RADIUS } from './config.js';
 import { phaseAt, isNightAt, NODE_PINE, NODE_ROCK, NODE_BUSH } from './world.js';
+import { createRng, hashSeedFromText } from './rng.js';
+
+// Fireflies: a fixed table of drift parameters from a dedicated seeded
+// RNG, so every night shows the same motes in the same orbits. A mote's
+// position is a pure function of the fire it circles and the sim clock.
+const FIREFLIES = (() => {
+  const r = createRng(hashSeedFromText('lastlight-fireflies'));
+  const flies = [];
+  for (let i = 0; i < 22; i += 1) {
+    flies.push({
+      angle: r.nextFloat() * 6.283,
+      radius: r.nextRange(26, FIRE_LIGHT_RADIUS - 18),
+      speed: r.nextRange(0.12, 0.38) * (r.nextFloat() < 0.5 ? -1 : 1),
+      phase: r.nextFloat() * 6.283,
+      size: r.nextRange(1.2, 2.5),
+    });
+  }
+  return flies;
+})();
+
+function drawFireflies(ctx, fx, fy, t, strength) {
+  for (const f of FIREFLIES) {
+    const a = f.angle + t * f.speed;
+    const x = fx + Math.cos(a) * f.radius + Math.sin(t * 0.7 + f.phase) * 7;
+    const y = fy + Math.sin(a) * f.radius * 0.82 + Math.cos(t * 0.9 + f.phase) * 5;
+    const glow = 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.1 + f.phase));
+    ctx.fillStyle = `rgba(255,210,122,${(glow * strength).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(x, y, f.size, 0, 6.29); ctx.fill();
+    ctx.fillStyle = `rgba(255,240,190,${(glow * strength * 0.9).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(x, y, f.size * 0.45, 0, 6.29); ctx.fill();
+  }
+}
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
@@ -125,6 +157,7 @@ export function createRenderer(canvas) {
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy, FIRE_LIGHT_RADIUS, 0, 6.29); ctx.fill();
         ctx.strokeStyle = 'rgba(255,210,122,0.75)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(fx, fy, FIRE_LIGHT_RADIUS * 0.92, 0, 6.29); ctx.stroke();
+        drawFireflies(ctx, fx, fy, s.time, night ? 1 : 0.45);
       }
       ctx.save(); ctx.translate(-camX, -camY);
       for (const f of s.fires) drawFire(ctx, f, s.time);
@@ -166,9 +199,19 @@ function drawHud(ctx, W, H, world, screen, score, phase, night) {
   panel(ctx, W - 372, H - 76, 360, 64);
   ctx.fillStyle = PALETTE.bone; ctx.font = '10px monospace';
   ctx.fillText('WASD move   E gather   F campfire (5W 3S)', W - 362, H - 54);
-  ctx.fillText('B palisade (3W)   Q eat berry   Click = gather', W - 362, H - 36);
+  ctx.fillText(`B palisade (3W)   Q eat berry   M sound ${s.soundMuted ? 'off' : 'on'}`, W - 362, H - 36);
   ctx.fillStyle = PALETTE.amber; ctx.fillText(s.messageTimer > 0 ? s.message : 'Gather by day. Build before dark.', W - 362, H - 18);
   if (screen === 'play') { ctx.fillStyle = PALETTE.bone; ctx.font = '700 11px monospace'; ctx.fillText(night ? 'NIGHT - WOLVES ARE OUT' : 'DAYLIGHT - GATHER AND BUILD', W - 250, 28); }
+  // Event banner: a survived night flashes its dawn bonus top-centre,
+  // clear of the status panel (left) and the phase label (right).
+  if (s.bannerTimer > 0 && s.banner) {
+    ctx.font = '700 20px monospace';
+    const bw = ctx.measureText(s.banner).width + 36;
+    panel(ctx, W / 2 - bw / 2, 14, bw, 34);
+    ctx.fillStyle = PALETTE.amberHot; ctx.textAlign = 'center';
+    ctx.fillText(s.banner, W / 2, 38);
+    ctx.textAlign = 'left';
+  }
 }
 
 function drawTitle(ctx, W, H) {
@@ -200,7 +243,8 @@ function drawOver(ctx, W, H, world, score) {
   ctx.fillText(`You survived ${s.day} day${s.day === 1 ? '' : 's'} in Lastlight Vale`, W / 2, H / 2 - 34);
   ctx.fillText(`Gathered ${s.gathered} resources   -   Built ${s.built} structures`, W / 2, H / 2 - 6);
   ctx.fillText(`Nights survived: ${s.killsSurvived}   -   Final score: ${score}`, W / 2, H / 2 + 22);
+  ctx.fillText(`Dawn bonus: +${s.dawnBonus} from ${s.dawnCount} dawn${s.dawnCount === 1 ? '' : 's'} survived`, W / 2, H / 2 + 48);
   ctx.fillStyle = PALETTE.amber; ctx.font = '700 13px monospace';
-  ctx.fillText('PRESS ENTER TO TRY AGAIN', W / 2, H / 2 + 72);
+  ctx.fillText('PRESS ENTER TO TRY AGAIN', W / 2, H / 2 + 88);
   ctx.textAlign = 'left';
 }

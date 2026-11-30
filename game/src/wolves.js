@@ -5,7 +5,7 @@
 import { WORLD_WIDTH, WORLD_HEIGHT, WOLF_SPEED, WOLF_DAMAGE_PER_SECOND, FIRE_LIGHT_RADIUS } from './config.js';
 import { isNightAt } from './world.js';
 
-export function createWolfPack(rng) {
+export function createWolfPack(rng, hooks = {}) {
   const wolves = [];
   let spawnTimer = 2;
 
@@ -49,7 +49,7 @@ export function createWolfPack(rng) {
         w.y += (dy / d) * WOLF_SPEED * dt;
       } else {
         w.biteTimer -= dt;
-        if (w.biteTimer <= 0) { p.hp -= WOLF_DAMAGE_PER_SECOND * 0.5; w.biteTimer = 0.5; if (p.hp <= 0) { p.hp = 0; state.over = true; } }
+        if (w.biteTimer <= 0) { p.hp -= WOLF_DAMAGE_PER_SECOND * 0.5; w.biteTimer = 0.5; if (hooks.onBite) hooks.onBite(); if (p.hp <= 0) { p.hp = 0; state.over = true; } }
       }
       // Walls block a wolf's direct path a little.
       for (const wall of state.walls) {

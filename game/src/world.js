@@ -53,6 +53,11 @@ export function createWorld(seed) {
     gathered: 0,
     built: 0,
     killsSurvived: 0,
+    dawnCount: 0,
+    dawnBonus: 0,
+    banner: '',
+    bannerTimer: 0,
+    soundMuted: false,
     message: '',
     messageTimer: 0,
     over: false,
@@ -118,7 +123,7 @@ export function createWorld(seed) {
   }
 
   function score() {
-    return (state.day - 1) * 100 + state.gathered * 6 + state.built * 14 + Math.floor(state.time);
+    return (state.day - 1) * 100 + state.gathered * 6 + state.built * 14 + Math.floor(state.time) + state.dawnBonus;
   }
 
   function step(dt, move) {
@@ -127,7 +132,14 @@ export function createWorld(seed) {
     const prev = state.cyclePos;
     state.cyclePos += dt / DAY_CYCLE_SECONDS;
     if (state.cyclePos >= 1) { state.cyclePos -= 1; state.day += 1; setMessage('Dawn breaks. Day ' + state.day + ' begins.'); }
-    if (prev < NIGHT_END && state.cyclePos >= NIGHT_END) state.killsSurvived += 1;
+    if (prev < NIGHT_END && state.cyclePos >= NIGHT_END) {
+      // The night is survived: bank the dawn bonus and flash the banner.
+      state.killsSurvived += 1;
+      state.dawnCount += 1;
+      state.dawnBonus += 25;
+      state.banner = 'DAWN +25';
+      state.bannerTimer = 3.2;
+    }
     const p = state.player;
     const len = Math.hypot(move.x, move.y) || 1;
     p.moving = move.x !== 0 || move.y !== 0;
@@ -141,6 +153,7 @@ export function createWorld(seed) {
     if (p.swing > 0) p.swing -= dt;
     if (state.chopProgress > 0) state.chopProgress = Math.max(0, state.chopProgress - dt * 2);
     if (state.messageTimer > 0) state.messageTimer -= dt;
+    if (state.bannerTimer > 0) state.bannerTimer -= dt;
     const night = isNightAt(state.cyclePos);
     p.hunger = Math.max(0, p.hunger - dt * (night ? 0.85 : 0.5));
     if (p.hunger <= 0) p.hp -= dt * 4.5;

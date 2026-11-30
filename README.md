@@ -12,6 +12,8 @@ By day, explore the vale: chop pines for wood, mine rocks for stone, and pick em
 
 At night hunger drains faster, and shadow wolves stalk in from the treeline. They bite anyone caught outside the firelight. Eat berries to keep hunger up, stay near the fire, and survive to dawn. Score is days survived plus what you gathered and built.
 
+Surviving a full night pays a dawn bonus of +25 score, flashed as a DAWN +25 banner and counted on the game-over screen. Fireflies drift inside the firelight after dark. A small synthesized sound layer (no audio files) blips on chopping, mining, picking, building, wolf bites and dawn; it stays silent until your first key press or click.
+
 ## Controls
 
 - WASD or arrow keys: move
@@ -19,6 +21,7 @@ At night hunger drains faster, and shadow wolves stalk in from the treeline. The
 - F: build a campfire (5 wood, 3 stone)
 - B: build a palisade wall (3 wood)
 - Q: eat an emberberry
+- M: mute or unmute the sound blips
 - Enter or click: start, and restart after game over
 
 ## Run it locally
@@ -56,6 +59,7 @@ This copies `game/` and `screenshots/` to the output folder and writes `dossier.
 - `game/src/wolves.js` - shadow wolf AI and firelight repulsion
 - `game/src/render.js` - canvas world, firelight, and HUD drawing
 - `game/src/input.js` - keyboard and mouse
+- `game/src/sound.js` - synthesized WebAudio blips, mute toggle
 - `game/src/shots.js` - deterministic screenshot scenes
 - `game/src/main.js` - fixed-timestep game loop
 

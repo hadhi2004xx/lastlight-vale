@@ -53,7 +53,7 @@ export function stageShot(name, world, pack) {
     s.cyclePos = 0.965; s.day = 3;
     s.player.hp = 38; s.player.hunger = 22;
     s.inv.wood = 4; s.inv.stone = 2; s.inv.berry = 1;
-    s.killsSurvived = 2; s.over = true;
+    s.killsSurvived = 2; s.dawnCount = 2; s.dawnBonus = 50; s.over = true;
     s.message = ''; s.messageTimer = 0;
     return 'over';
   }
