@@ -1,0 +1,64 @@
+[![make.fun bounty](https://make.fun/badge/best-survival-game-20261130-2200.svg)](https://make.fun/bounty/best-survival-game-20261130-2200)
+
+# LASTLIGHT VALE
+
+An original 2D top-down survival game in vanilla JavaScript and canvas. A lone keeper in a pine vale gathers by day and survives the nights.
+
+Play the bounty on [make.fun](https://make.fun/bounty/best-survival-game-20261130-2200).
+
+## The game
+
+By day, explore the vale: chop pines for wood, mine rocks for stone, and pick emberberries for food. Spend those resources before dark on a campfire, whose light heals you and repels shadow wolves, and on wooden palisade walls that slow the pack.
+
+At night hunger drains faster, and shadow wolves stalk in from the treeline. They bite anyone caught outside the firelight. Eat berries to keep hunger up, stay near the fire, and survive to dawn. Score is days survived plus what you gathered and built.
+
+## Controls
+
+- WASD or arrow keys: move
+- E, Space, or mouse click: gather (chop, mine, or pick the nearest node)
+- F: build a campfire (5 wood, 3 stone)
+- B: build a palisade wall (3 wood)
+- Q: eat an emberberry
+- Enter or click: start, and restart after game over
+
+## Run it locally
+
+The game is static files with no build step and no network requests. Serve the `game/` folder with any static server, for example:
+
+```sh
+cd game
+python3 -m http.server 8080
+# then open http://localhost:8080 in desktop Chrome
+```
+
+Or with Node:
+
+```sh
+npx serve game
+```
+
+Deterministic screenshot scenes are available for review: open `index.html?shot=cover`, `?shot=night`, `?shot=gather`, or `?shot=dawn`.
+
+## Hand in the entry
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+This copies `game/` and `screenshots/` to the output folder and writes `dossier.json` using `vendor/makefun-game.ts`.
+
+## Layout
+
+- `game/index.html` - the page
+- `game/src/config.js` - tuning and palette
+- `game/src/rng.js` - seeded mulberry32 RNG
+- `game/src/world.js` - vale generation, gathering, building, day and night clock
+- `game/src/wolves.js` - shadow wolf AI and firelight repulsion
+- `game/src/render.js` - canvas world, firelight, and HUD drawing
+- `game/src/input.js` - keyboard and mouse
+- `game/src/shots.js` - deterministic screenshot scenes
+- `game/src/main.js` - fixed-timestep game loop
+
+## License
+
+MIT. See `LICENSE`.
